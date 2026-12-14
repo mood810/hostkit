@@ -5,12 +5,13 @@ Go daemon installed on each managed Linux server (`Version 0.7.0`, `VersionCode 
 ## Build & Test
 
 ```bash
+cd agent
 go test -v -race -p 2 ./...
 go vet ./...
 go build -o hostkit-agent ./cmd/agent
 ```
 
-The agent version (`Version` and `VersionCode`) is declared in `cmd/agent/main.go`. `Version` may be injected with linker flags during release builds.
+The agent version (`Version` and `VersionCode`) is declared in `agent/cmd/agent/main.go`. `Version` may be injected with linker flags during release builds.
 
 ## One-Time Token Enrollment
 
@@ -28,7 +29,7 @@ On normal startup without `-enroll`, the agent loads credentials from the identi
 
 ## Crash-Resilient Disk Spill Buffer
 
-Telemetry samples and undelivered operational progress/final reports are queued in a dual-tier FIFO buffer (`internal/buffer`):
+Telemetry samples and undelivered operational progress/final reports are queued in a dual-tier FIFO buffer (`agent/internal/buffer`):
 - Bounded in-memory ring overflows automatically to `/var/lib/hostkit/telemetry.spill` (overridable via `-spill-file` or `SPILL_FILE`).
 - Opens the spill file with `0600` and `O_NOFOLLOW`, enforcing a strict disk cap (`SPILL_MAX_BYTES`, default 64 MiB) via FIFO rotation.
 - On startup, unconsumed records are recovered and replayed in FIFO order before fresh telemetry.
@@ -36,7 +37,7 @@ Telemetry samples and undelivered operational progress/final reports are queued 
 
 ## Cryptographically Verified Self-Update
 
-`agent.update` (`internal/updater`) requires an Ed25519-signed JSON manifest (`version`, `binary_url`, `sha256`, `size`, `signature`) verified against `UPDATE_PUBLIC_KEY` (or embedded `DefaultPublicKeyBase64`) before trusting metadata:
+`agent.update` (`agent/internal/updater`) requires an Ed25519-signed JSON manifest (`version`, `binary_url`, `sha256`, `size`, `signature`) verified against `UPDATE_PUBLIC_KEY` (or embedded `DefaultPublicKeyBase64`) before trusting metadata:
 - Downloads the binary strictly over HTTPS using `io.LimitReader` bounded to `manifest.size`.
 - Verifies SHA-256 digest and ELF executable format on Linux before replacement.
 - Atomically writes a `0755` staged file (`fsync` + `os.Rename`) and cleanly restarts the `hostkit-agent` systemd unit.
