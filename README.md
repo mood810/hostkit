@@ -2,7 +2,14 @@
 
 Go daemon installed on each managed Linux server (`Version 0.7.0`, `VersionCode 3`). The agent initiates outbound API requests for telemetry and explicitly allowlisted operations; it does not require an inbound listening port.
 
-## Build & Test
+## Repository Layout
+
+- `agent/` — Go server daemon (`hostkit-agent`) installed on managed Linux hosts.
+- `server/go/` — Go control-plane API and worker backed by PostgreSQL with standalone email/password authentication.
+- `scripts/` — One-line installer (`install-agent.sh`) and updater (`update-agent.sh`) pulling releases from GitHub.
+- `LICENSE` — MIT License.
+
+## Agent Build & Test
 
 ```bash
 cd agent
