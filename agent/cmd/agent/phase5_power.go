@@ -53,7 +53,7 @@ func schedulePower(ctx context.Context, params json.RawMessage, flag, systemctlV
 		msg = msg[:200]
 	}
 	if msg == "" {
-		msg = "Requested from Edge Dhibix"
+		msg = "Requested from HostKit"
 	}
 	at := time.Now().UTC().Add(time.Duration(p.DelaySeconds) * time.Second)
 	progress(50, "scheduling")
@@ -96,7 +96,7 @@ func schedulePower(ctx context.Context, params json.RawMessage, flag, systemctlV
 }
 
 func runSystemCancelShutdown(ctx context.Context, cfg Config, params json.RawMessage, _ progressFn) (opResult, error) {
-	if _, err := runPriv(ctx, "shutdown", "-c", "Cancelled from Edge Dhibix"); err != nil {
+	if _, err := runPriv(ctx, "shutdown", "-c", "Cancelled from HostKit"); err != nil {
 		return opResult{}, err
 	}
 	return opResult{Output: "scheduled shutdown cancelled", Result: map[string]any{"cancelled": true}}, nil
@@ -112,7 +112,7 @@ func runAgentRestart(ctx context.Context, cfg Config, params json.RawMessage, _ 
 		// killed together with the agent's control group.
 		bctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
-		_, _ = runPriv(bctx, "systemctl", "restart", "edgicode-agent")
+		_, _ = runPriv(bctx, "systemctl", "restart", "hostkit-agent")
 	}()
 	return opResult{Output: "agent restart scheduled", Result: map[string]any{"restarting": true}}, nil
 }

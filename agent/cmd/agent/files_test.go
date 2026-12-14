@@ -84,7 +84,7 @@ func TestFileRootsParsing(t *testing.T) {
 
 func TestSensitivePaths(t *testing.T) {
 	blocked := []string{"/etc/shadow", "/etc/sudoers", "/etc/sudoers.d/x", "/root/.ssh/authorized_keys", "/home/u/.ssh/id_ed25519",
-		"/etc/ssh/ssh_host_rsa_key", "/proc/1/environ", "/sys/kernel", "/dev/sda", "/srv/tls/site.key", "/etc/edgicode-agent/agent.env"}
+		"/etc/ssh/ssh_host_rsa_key", "/proc/1/environ", "/sys/kernel", "/dev/sda", "/srv/tls/site.key", "/etc/hostkit-agent/agent.env"}
 	for _, p := range blocked {
 		if !sensitive(p) {
 			t.Errorf("%s should be blocked", p)

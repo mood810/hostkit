@@ -19,7 +19,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/edgicode/edge-dhibix/agent/internal/updater"
+	"github.com/mood810/hostkit/agent/internal/updater"
 )
 
 func TestAgentUpdateRegistered(t *testing.T) {
@@ -30,15 +30,15 @@ func TestAgentUpdateRegistered(t *testing.T) {
 
 func TestValidateAgentUpdateParams(t *testing.T) {
 	sum := strings.Repeat("A", 64)
-	p, err := validateAgentUpdateParams(agentUpdateParams{Version: "v0.5.2", Asset: "edgicode-agent-linux-amd64", SHA256: sum})
+	p, err := validateAgentUpdateParams(agentUpdateParams{Version: "v0.5.2", Asset: "hostkit-agent-linux-amd64", SHA256: sum})
 	if err != nil || p.SHA256 != strings.Repeat("a", 64) {
 		t.Fatalf("valid params rejected: %v", err)
 	}
 	bad := []agentUpdateParams{
-		{Version: "latest", Asset: "edgicode-agent-linux-amd64", SHA256: sum},
+		{Version: "latest", Asset: "hostkit-agent-linux-amd64", SHA256: sum},
 		{Version: "v0.5.2", Asset: "/bin/sh", SHA256: sum},
-		{Version: "v0.5.2", Asset: "edgicode-agent-linux-arm64", SHA256: "abc"},
-		{Version: "v0.5.2;rm", Asset: "edgicode-agent-linux-arm64", SHA256: sum},
+		{Version: "v0.5.2", Asset: "hostkit-agent-linux-arm64", SHA256: "abc"},
+		{Version: "v0.5.2;rm", Asset: "hostkit-agent-linux-arm64", SHA256: sum},
 	}
 	for _, b := range bad {
 		if _, err := validateAgentUpdateParams(b); err == nil {
@@ -79,7 +79,7 @@ func TestSignedManifestUpdateAtomicReplaceAndTamperRejection(t *testing.T) {
 
 	m := updater.Manifest{
 		Version:   "0.6.0",
-		BinaryURL: srv.URL + "/edgicode-agent-linux-amd64",
+		BinaryURL: srv.URL + "/hostkit-agent-linux-amd64",
 		SHA256:    digest,
 		Size:      int64(len(payload)),
 	}
@@ -91,7 +91,7 @@ func TestSignedManifestUpdateAtomicReplaceAndTamperRejection(t *testing.T) {
 	rawManifest, _ := json.Marshal(m)
 
 	dir := t.TempDir()
-	targetBin := filepath.Join(dir, "edgicode-agent")
+	targetBin := filepath.Join(dir, "hostkit-agent")
 	if err := os.WriteFile(targetBin, []byte("old-binary"), 0o755); err != nil {
 		t.Fatal(err)
 	}

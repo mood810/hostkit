@@ -30,7 +30,7 @@ import (
 
 const (
 	fileMaxUpload       = 256 << 20
-	uploadStagingPrefix = ".edgicode-upload-"
+	uploadStagingPrefix = ".hostkit-upload-"
 	uploadStaleAfter    = 24 * time.Hour
 	archiveMaxBytes     = 1 << 30 // uncompressed bytes read or written
 	archiveMaxEntries   = 50000
@@ -413,7 +413,7 @@ func runFileArchive(ctx context.Context, cfg Config, params json.RawMessage, pro
 		return opResult{}, errors.New("destination already exists")
 	}
 	dir := filepath.Dir(dest.Local)
-	tmp, err := os.CreateTemp(dir, ".edgicode-archive-*")
+	tmp, err := os.CreateTemp(dir, ".hostkit-archive-*")
 	if err != nil {
 		return opResult{}, friendlyFSError(err)
 	}
@@ -622,7 +622,7 @@ func (x *extractor) file(name string, mode fs.FileMode, r io.Reader) error {
 			return fmt.Errorf("%q exists and is not a regular file", name)
 		}
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(local), ".edgicode-extract-*")
+	tmp, err := os.CreateTemp(filepath.Dir(local), ".hostkit-extract-*")
 	if err != nil {
 		return friendlyFSError(err)
 	}

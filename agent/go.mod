@@ -1,3 +1,3 @@
-module github.com/edgicode/edge-dhibix/agent
+module github.com/mood810/hostkit/agent
 
 go 1.23

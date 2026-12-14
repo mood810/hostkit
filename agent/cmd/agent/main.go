@@ -17,10 +17,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/edgicode/edge-dhibix/agent/internal/buffer"
-	"github.com/edgicode/edge-dhibix/agent/internal/enrollment"
-	"github.com/edgicode/edge-dhibix/agent/internal/identity"
-	"github.com/edgicode/edge-dhibix/agent/internal/metrics"
+	"github.com/mood810/hostkit/agent/internal/buffer"
+	"github.com/mood810/hostkit/agent/internal/enrollment"
+	"github.com/mood810/hostkit/agent/internal/identity"
+	"github.com/mood810/hostkit/agent/internal/metrics"
 )
 
 // Version is overridable at build time with -ldflags "-X main.Version=...".
@@ -72,7 +72,7 @@ type Report struct {
 func loadConfig() Config {
 	apiURL := os.Getenv("SERVER_API_URL")
 	if apiURL == "" {
-		apiURL = "https://dhibix-api.edgicode.com"
+		apiURL = "https://api.your-domain.com"
 	}
 	cfg := Config{
 		API:           strings.TrimRight(apiURL, "/"),
@@ -171,7 +171,7 @@ func main() {
 		log.Fatalf("cannot initialize spill buffer (%s): %v", cfg.SpillFile, err)
 	}
 
-	log.Printf("edgicode-agent %s (build %d) starting for server %s", Version, VersionCode, cfg.ServerID)
+	log.Printf("hostkit-agent %s (build %d) starting for server %s", Version, VersionCode, cfg.ServerID)
 	log.Printf("reporting to %s every %v", cfg.API, cfg.Interval)
 
 	// Start the operations channel (file manager, jobs) alongside telemetry.
@@ -276,7 +276,7 @@ func send(ctx context.Context, c *http.Client, cfg Config, r Report) error {
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Agent-Token", cfg.Token)
 	req.Header.Set("X-Server-ID", cfg.ServerID)
-	req.Header.Set("User-Agent", "edgicode-agent/"+Version)
+	req.Header.Set("User-Agent", "hostkit-agent/"+Version)
 	resp, err := c.Do(req)
 	if err != nil {
 		return err

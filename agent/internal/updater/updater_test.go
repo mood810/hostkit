@@ -63,7 +63,7 @@ func TestManifestValidAndInvalidSignatures(t *testing.T) {
 	sum := sha256.Sum256(payload)
 	m := Manifest{
 		Version:   "0.6.0",
-		BinaryURL: "https://releases.edgicode.com/edgicode-agent-linux-amd64",
+		BinaryURL: "https://github.com/mood810/hostkit/releases/latest/download/hostkit-agent-linux-amd64",
 		SHA256:    hex.EncodeToString(sum[:]),
 		Size:      int64(len(payload)),
 	}
@@ -100,7 +100,7 @@ func TestTamperedManifestPayloadRejected(t *testing.T) {
 	sum := sha256.Sum256([]byte("payload"))
 	m := Manifest{
 		Version:   "0.6.0",
-		BinaryURL: "https://releases.edgicode.com/agent",
+		BinaryURL: "https://github.com/mood810/hostkit/releases/latest/download/agent",
 		SHA256:    hex.EncodeToString(sum[:]),
 		Size:      7,
 	}
@@ -158,7 +158,7 @@ func TestDownloadSHA256MismatchAndSizeEnforcement(t *testing.T) {
 		Size:      int64(len(validELF)),
 	})
 
-	target := filepath.Join(t.TempDir(), "edgicode-agent")
+	target := filepath.Join(t.TempDir(), "hostkit-agent")
 	_ = os.WriteFile(target, []byte("old-binary"), 0o755)
 
 	cfg := Config{

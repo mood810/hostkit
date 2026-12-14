@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Edge Dhibix Agent One-Line Installer
+# HostKit Agent One-Line Installer
 # Usage:
-#   curl -fsSL https://cdn.edgicode.com/dhibix/downloads/agent/install.sh | sudo \
+#   curl -fsSL https://raw.githubusercontent.com/mood810/hostkit/main/scripts/install-agent.sh | sudo \
 #     SERVER_ID="srv_..." \
 #     AGENT_TOKEN="agt_..." \
-#     [SERVER_API_URL="https://dhibix-api.edgicode.com"] \
+#     [SERVER_API_URL="https://api.your-domain.com"] \
 #     bash
 # ==============================================================================
 set -euo pipefail
@@ -24,23 +24,31 @@ MISSING=0
 if [ "$MISSING" -ne 0 ]; then
   echo "" >&2
   echo "Usage:" >&2
-  echo "  curl -fsSL https://cdn.edgicode.com/dhibix/downloads/agent/install.sh | sudo SERVER_ID=\"...\" AGENT_TOKEN=\"...\" bash" >&2
+  echo "  curl -fsSL https://raw.githubusercontent.com/mood810/hostkit/main/scripts/install-agent.sh | sudo SERVER_ID=\"...\" AGENT_TOKEN=\"...\" bash" >&2
   exit 1
 fi
 
-CDN_BASE_URL="${CDN_BASE_URL:-https://cdn.edgicode.com/dhibix/downloads/agent}"
-SERVER_API_URL="${SERVER_API_URL:-https://dhibix-api.edgicode.com}"
+REPO_SLUG="${REPO_SLUG:-mood810/hostkit}"
+SERVER_API_URL="${SERVER_API_URL:-https://api.your-domain.com}"
 REPORT_INTERVAL="${REPORT_INTERVAL:-30s}"
 VERSION="${VERSION:-latest}"
 
+if [ -n "${DOWNLOAD_BASE_URL:-}" ]; then
+  RELEASE_URL="${DOWNLOAD_BASE_URL%/}"
+elif [ "${VERSION}" = "latest" ]; then
+  RELEASE_URL="https://github.com/${REPO_SLUG}/releases/latest/download"
+else
+  RELEASE_URL="https://github.com/${REPO_SLUG}/releases/download/${VERSION}"
+fi
+
 echo "============================================================"
-echo "            EDGE DHIBIX AGENT INSTALLATION                  "
+echo "               HOSTKIT AGENT INSTALLATION                   "
 echo "============================================================"
 echo "Target Server ID:   ${SERVER_ID}"
 echo "Server API URL:     ${SERVER_API_URL}"
 echo "Report Interval:    ${REPORT_INTERVAL}"
 echo "Release Target:     ${VERSION}"
-echo "Download Source:    ${CDN_BASE_URL}"
+echo "Download Source:    ${RELEASE_URL}"
 echo "============================================================"
 
 # 3. Detect machine architecture
@@ -57,31 +65,33 @@ case "${ARCH_RAW}" in
     exit 1
     ;;
 esac
-BINARY_NAME="edgicode-agent-linux-${ARCH}"
+
+BINARY_NAME="hostkit-agent-linux-${ARCH}"
 echo "[+] Detected architecture: linux/${ARCH} (${BINARY_NAME})"
 
-# 4. Resolve release location on the CDN
-TMP_DIR="$(mktemp -d -t edgicode-install-XXXXXX)"
+# 4. Resolve release location on GitHub Releases
+TMP_DIR="$(mktemp -d -t hostkit-install-XXXXXX)"
 cleanup() {
   rm -rf "${TMP_DIR}"
 }
 trap cleanup EXIT
 
-RELEASE_URL="${CDN_BASE_URL}/releases/${VERSION}"
 TAG_NAME="${VERSION}"
 if curl -fsSL "${RELEASE_URL}/VERSION" -o "${TMP_DIR}/VERSION" 2>/dev/null; then
   TAG_NAME="$(tr -d '[:space:]' < "${TMP_DIR}/VERSION")"
 fi
 echo "[+] Installing version: ${TAG_NAME}"
 
-# 5. Download binary and checksums (public CDN, no credentials)
+# 5. Download binary and checksums from public GitHub Releases
 echo "[+] Downloading ${BINARY_NAME}..."
 curl -fSL "${RELEASE_URL}/${BINARY_NAME}" -o "${TMP_DIR}/${BINARY_NAME}"
 
 echo "[+] Verifying SHA256 checksum..."
-curl -fsSL "${RELEASE_URL}/checksums.txt" -o "${TMP_DIR}/checksums.txt"
+curl -fSL "${RELEASE_URL}/checksums.txt" -o "${TMP_DIR}/checksums.txt"
+
 EXPECTED_SUM="$(grep " ${BINARY_NAME}\$" "${TMP_DIR}/checksums.txt" | awk '{print $1}')"
 ACTUAL_SUM="$(sha256sum "${TMP_DIR}/${BINARY_NAME}" | awk '{print $1}')"
+
 if [ -z "${EXPECTED_SUM}" ] || [ "${EXPECTED_SUM}" != "${ACTUAL_SUM}" ]; then
   echo "[-] Checksum verification failed! Mismatch detected." >&2
   echo "    Expected: ${EXPECTED_SUM:-<missing>}" >&2
@@ -91,41 +101,41 @@ fi
 echo "[+] Checksum OK (${ACTUAL_SUM:0:16}...)"
 
 # 6. Stop existing service if running
-if systemctl is-active --quiet edgicode-agent 2>/dev/null; then
-  echo "[+] Stopping currently running edgicode-agent..."
-  systemctl stop edgicode-agent
+if systemctl is-active --quiet hostkit-agent 2>/dev/null; then
+  echo "[+] Stopping currently running hostkit-agent..."
+  systemctl stop hostkit-agent
 fi
 
-# 7. Install binary and data directories
-echo "[+] Installing binary to /usr/local/bin/edgicode-agent..."
-install -d -m 0700 /var/lib/edge-dhibix
-install -d -m 0755 /var/lib/edgicode-agent
-install -m 0755 "${TMP_DIR}/${BINARY_NAME}" /usr/local/bin/edgicode-agent
+# 7. Install binary
+echo "[+] Installing binary to /usr/local/bin/hostkit-agent..."
+install -d -m 0700 /var/lib/hostkit
+install -d -m 0755 /var/lib/hostkit-agent
+install -m 0755 "${TMP_DIR}/${BINARY_NAME}" /usr/local/bin/hostkit-agent
 
-# 8. Write configuration file (/etc/edgicode-agent/agent.env)
-echo "[+] Configuring /etc/edgicode-agent/agent.env..."
-install -d -m 0700 /etc/edgicode-agent
-cat << EOF > /etc/edgicode-agent/agent.env
+# 8. Write configuration file (/etc/hostkit-agent/agent.env)
+echo "[+] Configuring /etc/hostkit-agent/agent.env..."
+install -d -m 0700 /etc/hostkit-agent
+cat << EOF > /etc/hostkit-agent/agent.env
 SERVER_ID=${SERVER_ID}
 AGENT_TOKEN=${AGENT_TOKEN}
 SERVER_API_URL=${SERVER_API_URL}
 REPORT_INTERVAL=${REPORT_INTERVAL}
 EOF
-chmod 0600 /etc/edgicode-agent/agent.env
+chmod 0600 /etc/hostkit-agent/agent.env
 
 # 9. Install systemd unit
-echo "[+] Writing systemd service /etc/systemd/system/edgicode-agent.service..."
-cat << 'EOF' > /etc/systemd/system/edgicode-agent.service
+echo "[+] Writing systemd service /etc/systemd/system/hostkit-agent.service..."
+cat << 'EOF' > /etc/systemd/system/hostkit-agent.service
 [Unit]
-Description=Edge Dhibix Agent
+Description=HostKit Agent
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-EnvironmentFile=/etc/edgicode-agent/agent.env
+EnvironmentFile=/etc/hostkit-agent/agent.env
 Environment=PRIVILEGED_HELPER=systemd-run
-ExecStart=/usr/local/bin/edgicode-agent
+ExecStart=/usr/local/bin/hostkit-agent
 Restart=always
 RestartSec=5
 User=root
@@ -141,29 +151,28 @@ LockPersonality=true
 MemoryDenyWriteExecute=true
 RestrictRealtime=true
 CapabilityBoundingSet=CAP_DAC_READ_SEARCH CAP_SYS_ADMIN CAP_KILL
-ReadWritePaths=/var/lib/edge-dhibix /var/lib/edgicode-agent -/srv -/var/www -/opt -/home
+ReadWritePaths=/var/lib/hostkit /var/lib/hostkit-agent -/srv -/var/www -/opt -/home
 
 [Install]
 WantedBy=multi-user.target
 EOF
-
-chmod 0644 /etc/systemd/system/edgicode-agent.service
+chmod 0644 /etc/systemd/system/hostkit-agent.service
 
 # 10. Enable and start service
 echo "[+] Reloading systemd and starting service..."
 systemctl daemon-reload
-systemctl enable edgicode-agent
-systemctl start edgicode-agent
+systemctl enable hostkit-agent
+systemctl start hostkit-agent
 
 # 11. Verify service health
 sleep 3
-if systemctl is-active --quiet edgicode-agent; then
+if systemctl is-active --quiet hostkit-agent; then
   echo "============================================================"
-  echo "[✓] SUCCESS: edgicode-agent is active and running!"
+  echo "[✓] SUCCESS: hostkit-agent is active and running!"
   echo "============================================================"
-  systemctl status edgicode-agent --no-pager | head -n 12
+  systemctl status hostkit-agent --no-pager | head -n 12
 else
-  echo "[-] Warning: edgicode-agent failed to start. Logs:" >&2
-  journalctl -u edgicode-agent -n 25 --no-pager >&2
+  echo "[-] Warning: hostkit-agent failed to start. Logs:" >&2
+  journalctl -u hostkit-agent -n 25 --no-pager >&2
   exit 1
 fi

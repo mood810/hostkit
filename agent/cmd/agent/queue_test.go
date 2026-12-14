@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/edgicode/edge-dhibix/agent/internal/buffer"
+	"github.com/mood810/hostkit/agent/internal/buffer"
 )
 
 func rep(sec int) Report { return Report{CollectedAt: time.Unix(int64(sec), 0).UTC()} }

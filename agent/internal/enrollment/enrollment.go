@@ -1,5 +1,5 @@
 // Package enrollment implements one-time token device provisioning against
-// the Edge Dhibix backend API.
+// the HostKit backend API.
 package enrollment
 
 import (
@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/edgicode/edge-dhibix/agent/internal/identity"
+	"github.com/mood810/hostkit/agent/internal/identity"
 )
 
 // HostFacts describes the hardware/system attributes sent during enrollment.

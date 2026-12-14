@@ -27,13 +27,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/edgicode/edge-dhibix/agent/internal/updater"
+	"github.com/mood810/hostkit/agent/internal/updater"
 )
 
 const maxAgentBinary = 128 << 20
 
 var (
-	agentReleaseAssets = map[string]bool{"edgicode-agent-linux-amd64": true, "edgicode-agent-linux-arm64": true}
+	agentReleaseAssets = map[string]bool{"hostkit-agent-linux-amd64": true, "hostkit-agent-linux-arm64": true}
 	agentTagRe         = regexp.MustCompile(`^(agent-)?v?\d+\.\d+\.\d+(-[0-9A-Za-z.-]{1,32})?$`)
 	agentSHARe         = regexp.MustCompile(`^[0-9a-f]{64}$`)
 	agentSafePath      = regexp.MustCompile(`^/[A-Za-z0-9._/-]+$`)
@@ -211,9 +211,9 @@ func scheduleRestart(bin string, usedPrivHelper bool) {
 		defer cancel()
 		if usedPrivHelper && privilegedAvailable() {
 			backup := bin + ".bak"
-			script := fmt.Sprintf(`systemctl restart edgicode-agent; sleep 15; `+
-				`if systemctl is-active --quiet edgicode-agent; then rm -f '%[2]s'; `+
-				`else cp -f '%[2]s' '%[1]s'; systemctl restart edgicode-agent; fi`, bin, backup)
+			script := fmt.Sprintf(`systemctl restart hostkit-agent; sleep 15; `+
+				`if systemctl is-active --quiet hostkit-agent; then rm -f '%[2]s'; `+
+				`else cp -f '%[2]s' '%[1]s'; systemctl restart hostkit-agent; fi`, bin, backup)
 			_, _ = runPriv(bctx, "sh", "-c", script)
 			return
 		}

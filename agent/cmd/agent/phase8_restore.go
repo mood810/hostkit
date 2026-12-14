@@ -102,7 +102,7 @@ func freeBytes(p string) (int64, string, error) {
 }
 
 func writable(dir string) bool {
-	f, err := os.CreateTemp(dir, ".edgicode-preflight-*")
+	f, err := os.CreateTemp(dir, ".hostkit-preflight-*")
 	if err != nil {
 		return false
 	}
@@ -277,7 +277,7 @@ func runRestoreRun(ctx context.Context, cfg Config, params json.RawMessage, pr p
 // restoreDatabase restores dumps into a private scratch directory and loads
 // them with pg_restore or mysql.
 func restoreDatabase(ctx context.Context, env, flags []string, p rsRunParams, pr progressFn) (opResult, error) {
-	scratch, err := os.MkdirTemp("/var/tmp", "edgicode-restore-db-")
+	scratch, err := os.MkdirTemp("/var/tmp", "hostkit-restore-db-")
 	if err != nil {
 		return opResult{}, err
 	}
@@ -427,7 +427,7 @@ func runRestoreTest(ctx context.Context, cfg Config, params json.RawMessage, pr 
 		return opResult{}, errors.New("invalid parameters")
 	}
 	started := time.Now()
-	sandbox, err := os.MkdirTemp("/tmp", "edgicode-restore-test-")
+	sandbox, err := os.MkdirTemp("/tmp", "hostkit-restore-test-")
 	if err != nil {
 		return opResult{}, err
 	}

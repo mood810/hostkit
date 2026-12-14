@@ -24,7 +24,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/edgicode/edge-dhibix/agent/internal/buffer"
+	"github.com/mood810/hostkit/agent/internal/buffer"
 )
 
 // ProtocolVersion of the operations channel spoken by this agent.
@@ -274,7 +274,7 @@ func (r *runner) post(ctx context.Context, path string, body, out any) error {
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Agent-Token", r.cfg.Token)
 	req.Header.Set("X-Server-ID", r.cfg.ServerID)
-	req.Header.Set("User-Agent", "edgicode-agent/"+Version)
+	req.Header.Set("User-Agent", "hostkit-agent/"+Version)
 	resp, err := r.client.Do(req)
 	if err != nil {
 		return err

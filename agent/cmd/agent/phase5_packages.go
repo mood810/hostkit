@@ -33,7 +33,7 @@ var agentProtectedPackages = []string{
 	"openssh-server", "openssh", "openssh-clients", "ssh", "sshd",
 	"sudo", "apt", "dpkg", "dnf", "yum", "rpm", "zypper", "libzypp",
 	"bash", "coreutils", "util-linux", "passwd", "login", "shadow", "shadow-utils",
-	"base-files", "grub", "grub2", "grub-pc", "grub-efi", "shim", "edgicode-agent",
+	"base-files", "grub", "grub2", "grub-pc", "grub-efi", "shim", "hostkit-agent",
 }
 
 func isProtectedPkg(name string) bool {

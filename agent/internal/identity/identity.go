@@ -17,7 +17,7 @@ import (
 
 // DefaultPath is the standard persistent location for enrolled agent credentials.
 const (
-	DefaultPath       = "/var/lib/edge-dhibix/identity.json"
+	DefaultPath       = "/var/lib/hostkit/identity.json"
 	legacyIdentityPath = "/var/lib/server-admin/identity.json"
 )
 

@@ -237,7 +237,7 @@ func sensitive(logical string) bool {
 		"/etc/security/opasswd", "/etc/master.passwd":
 		return true
 	}
-	for _, pre := range []string{"/etc/sudoers.d", "/etc/edgicode-agent", "/var/lib/edgicode-agent", "/var/lib/edge-dhibix", "/var/lib/server-admin", "/root/.ssh", "/proc", "/sys", "/dev"} {
+	for _, pre := range []string{"/etc/sudoers.d", "/etc/hostkit-agent", "/var/lib/hostkit-agent", "/var/lib/hostkit", "/var/lib/server-admin", "/root/.ssh", "/proc", "/sys", "/dev"} {
 		if logical == pre || strings.HasPrefix(logical, pre+"/") {
 			return true
 		}
@@ -337,7 +337,7 @@ func friendlyFSError(err error) error {
 	case errors.Is(err, fs.ErrExist):
 		return errors.New("a file or directory with that name already exists")
 	case isReadOnlyFSError(err):
-		return errors.New("read-only file system (if this folder is in FILE_ROOTS, check ReadWritePaths and ProtectHome in edgicode-agent.service)")
+		return errors.New("read-only file system (if this folder is in FILE_ROOTS, check ReadWritePaths and ProtectHome in hostkit-agent.service)")
 	}
 	return msg
 }
@@ -819,7 +819,7 @@ func runFileWrite(ctx context.Context, cfg Config, params json.RawMessage, _ pro
 		}
 	}
 	dir := filepath.Dir(r.Local)
-	tmp, err := os.CreateTemp(dir, ".edgicode-write-*")
+	tmp, err := os.CreateTemp(dir, ".hostkit-write-*")
 	if err != nil {
 		return opResult{}, friendlyFSError(err)
 	}
@@ -1187,7 +1187,7 @@ func (cp *copier) file(src, dst string, fi fs.FileInfo) error {
 		return err
 	}
 	defer in.Close()
-	tmp, err := os.CreateTemp(filepath.Dir(dst), ".edgicode-copy-*")
+	tmp, err := os.CreateTemp(filepath.Dir(dst), ".hostkit-copy-*")
 	if err != nil {
 		return err
 	}

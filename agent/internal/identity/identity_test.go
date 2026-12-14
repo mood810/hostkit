@@ -16,7 +16,7 @@ func TestSaveLoadAndResolve(t *testing.T) {
 	want := Credentials{
 		ServerID:   "11111111-2222-4333-8444-555555555555",
 		AgentToken: "secret-agent-token-xyz",
-		APIURL:     "https://dhibix-api.edgicode.com/",
+		APIURL:     "https://api.your-domain.com/",
 		EnrolledAt: time.Now().UTC().Truncate(time.Second),
 	}
 	if err := Save(idPath, want); err != nil {
@@ -37,7 +37,7 @@ func TestSaveLoadAndResolve(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load failed: %v", err)
 	}
-	if got.ServerID != want.ServerID || got.AgentToken != want.AgentToken || got.APIURL != "https://dhibix-api.edgicode.com" {
+	if got.ServerID != want.ServerID || got.AgentToken != want.AgentToken || got.APIURL != "https://api.your-domain.com" {
 		t.Fatalf("loaded mismatch: %+v", got)
 	}
 
@@ -54,7 +54,7 @@ func TestSaveLoadAndResolve(t *testing.T) {
 
 	// Env fallback works when file is absent.
 	missingPath := filepath.Join(dir, "absent", "identity.json")
-	fallback, err := Resolve(missingPath, "env-server", "env-token", "https://dhibix-api.edgicode.com")
+	fallback, err := Resolve(missingPath, "env-server", "env-token", "https://api.your-domain.com")
 	if err != nil || fallback.ServerID != "env-server" || fallback.AgentToken != "env-token" {
 		t.Fatalf("Resolve env fallback failed: got=%+v err=%v", fallback, err)
 	}

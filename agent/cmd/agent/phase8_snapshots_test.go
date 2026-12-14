@@ -40,7 +40,7 @@ func TestSnapshotCommands(t *testing.T) {
 		"zfs.delete":   "zfs destroy tank/data@s1",
 		"lvm.rollback": "lvconvert --merge vg0/s1",
 		"lvm.delete":   "lvremove -y vg0/s1",
-		"btrfs.delete": "btrfs subvolume delete /mnt/.edgicode-snapshots/s1",
+		"btrfs.delete": "btrfs subvolume delete /mnt/.hostkit-snapshots/s1",
 	}
 	vols := map[string]string{"zfs": "tank/data", "lvm": "vg0/root", "btrfs": "/mnt/data"}
 	for k, want := range cases {
@@ -64,7 +64,7 @@ func TestParseSnapshotLists(t *testing.T) {
 	if len(l) != 1 || l[0].Volume != "vg0/root" || l[0].Name != "snap1" || l[0].SizeBytes != 2048 {
 		t.Fatalf("lvm: %+v", l)
 	}
-	b := parseBtrfsList([]byte("ID 257 gen 10 cgen 9 top level 5 otime 2026-01-01 10:00:00 path .edgicode-snapshots/s1\n"))
+	b := parseBtrfsList([]byte("ID 257 gen 10 cgen 9 top level 5 otime 2026-01-01 10:00:00 path .hostkit-snapshots/s1\n"))
 	if len(b) != 1 || b[0].Name != "s1" {
 		t.Fatalf("btrfs: %+v", b)
 	}

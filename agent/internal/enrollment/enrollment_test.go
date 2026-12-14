@@ -68,7 +68,7 @@ func TestEnrollSuccessAndSingleUse(t *testing.T) {
 }
 
 func TestEnrollRejectsInsecureNonLoopbackHTTP(t *testing.T) {
-	_, err := Enroll(context.Background(), nil, "http://dhibix-api.example.com", "tok", HostFacts{Hostname: "h", OS: "linux", Arch: "amd64"})
+	_, err := Enroll(context.Background(), nil, "http://api.your-domain.com", "tok", HostFacts{Hostname: "h", OS: "linux", Arch: "amd64"})
 	if err == nil {
 		t.Fatal("expected non-loopback HTTP API URL to be rejected")
 	}

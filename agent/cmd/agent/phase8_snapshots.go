@@ -55,7 +55,7 @@ func (p snapParams) valid() error {
 }
 
 // btrfsSnapDir is where read-only Btrfs snapshots of a subvolume live.
-func btrfsSnapDir(vol string) string { return filepath.Join(filepath.Dir(vol), ".edgicode-snapshots") }
+func btrfsSnapDir(vol string) string { return filepath.Join(filepath.Dir(vol), ".hostkit-snapshots") }
 
 // lvmSnapVolume returns VG/name for an origin VG/LV.
 func lvmSnapVolume(vol, name string) string { return filepath.Join(filepath.Dir(vol), name) }

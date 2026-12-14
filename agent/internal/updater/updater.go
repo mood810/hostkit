@@ -33,11 +33,11 @@ const (
 	// MaxBinaryBytes caps verified agent binary downloads at 128 MiB.
 	MaxBinaryBytes int64 = 128 << 20
 	// DefaultSystemdService is restarted when running under systemd.
-	DefaultSystemdService = "edgicode-agent"
+	DefaultSystemdService = "hostkit-agent"
 )
 
 // DefaultPublicKeyBase64 may be overridden at build time via -ldflags
-// "-X github.com/edgicode/edge-dhibix/agent/internal/updater.DefaultPublicKeyBase64=..."
+// "-X github.com/mood810/hostkit/agent/internal/updater.DefaultPublicKeyBase64=..."
 // or at runtime via UPDATE_PUBLIC_KEY.
 var DefaultPublicKeyBase64 = ""
 
@@ -101,7 +101,7 @@ func PublicKeyFromEnv() (ed25519.PublicKey, error) {
 // CanonicalManifestBytes constructs the deterministic message covered by Manifest.Signature.
 func CanonicalManifestBytes(m Manifest) []byte {
 	return []byte(fmt.Sprintf(
-		"edgicode-agent-manifest-v1\nversion:%s\nbinary_url:%s\nsha256:%s\nsize:%d\n",
+		"hostkit-agent-manifest-v1\nversion:%s\nbinary_url:%s\nsha256:%s\nsize:%d\n",
 		m.Version,
 		m.BinaryURL,
 		strings.ToLower(m.SHA256),

@@ -124,7 +124,7 @@ func fetchBackupCreds(ctx context.Context, cfg Config, jobID, destID string) (bk
 // resticEnv writes secrets into a private directory and returns the
 // environment plus extra global flags. cleanup removes the directory.
 func resticEnv(c bkCreds) (env, flags []string, cleanup func(), err error) {
-	dir, err := os.MkdirTemp("", "edgicode-backup-")
+	dir, err := os.MkdirTemp("", "hostkit-backup-")
 	if err != nil {
 		return nil, nil, func() {}, err
 	}
@@ -139,7 +139,7 @@ func resticEnv(c bkCreds) (env, flags []string, cleanup func(), err error) {
 		cleanup()
 		return nil, nil, func() {}, err
 	}
-	env = []string{"RESTIC_REPOSITORY=" + c.Repository, "RESTIC_PASSWORD_FILE=" + pw, "RESTIC_CACHE_DIR=/var/cache/edgicode-restic", "HOME=" + dir}
+	env = []string{"RESTIC_REPOSITORY=" + c.Repository, "RESTIC_PASSWORD_FILE=" + pw, "RESTIC_CACHE_DIR=/var/cache/hostkit-restic", "HOME=" + dir}
 	var awsID, awsKey string
 	for _, e := range c.Env {
 		switch {

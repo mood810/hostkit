@@ -260,9 +260,9 @@ func privRuntimeLimit(ctx context.Context) time.Duration {
 func newPrivUnitName() string {
 	b := make([]byte, 8)
 	if _, err := rand.Read(b); err != nil {
-		return fmt.Sprintf("edgicode-op-%d", time.Now().UnixNano())
+		return fmt.Sprintf("hostkit-op-%d", time.Now().UnixNano())
 	}
-	return "edgicode-op-" + hex.EncodeToString(b)
+	return "hostkit-op-" + hex.EncodeToString(b)
 }
 
 func stopPrivUnit(unit string) {
