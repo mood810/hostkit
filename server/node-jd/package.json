@@ -1,0 +1,27 @@
+{
+  "name": "hostkit-server-node",
+  "version": "0.5.3",
+  "description": "HostKit control-plane API and worker built with Node.js, Express, and PostgreSQL",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "migrate": "node src/index.js migrate",
+    "worker": "node src/worker.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "nodemailer": "^6.10.0",
+    "pg": "^8.13.1",
+    "ssh2": "^1.16.0",
+    "ws": "^8.18.0"
+  },
+  "license": "MIT"
+}

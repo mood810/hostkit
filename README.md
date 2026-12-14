@@ -6,6 +6,7 @@ Go daemon installed on each managed Linux server (`Version 0.7.0`, `VersionCode 
 
 - `agent/` — Go server daemon (`hostkit-agent`) installed on managed Linux hosts.
 - `server/go/` — Go control-plane API and worker backed by PostgreSQL with standalone email/password authentication.
+- `server/node-jd/` — Node.js (JavaScript + Express) control-plane API and worker backed by PostgreSQL.
 - `scripts/` — One-line installer (`install-agent.sh`) and updater (`update-agent.sh`) pulling releases from GitHub.
 - `LICENSE` — MIT License.
 
