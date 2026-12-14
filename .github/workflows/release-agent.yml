@@ -1,0 +1,122 @@
+name: Release Edge Dhibix Agent
+
+on:
+  push:
+    tags:
+      - 'v*'
+      - 'agent-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build & Publish Agent Binaries
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: '1.24'
+          cache-dependency-path: agent/go.sum
+
+      - name: Determine Version
+        id: vars
+        run: |
+          CODE_VERSION=$(grep -E 'var[[:space:]]+Version[[:space:]]*=' agent/cmd/agent/main.go | sed -E 's/.*"([^"]+)".*/\1/')
+          if [ -z "$CODE_VERSION" ]; then
+            echo "Error: Could not extract Version from agent/cmd/agent/main.go" >&2
+            exit 1
+          fi
+          CLEAN_VERSION="${CODE_VERSION#v}"
+          TAG="v${CLEAN_VERSION}"
+
+          # If pushed via git tag, use that tag
+          if [ "${{ github.event_name }}" = "push" ] && [ -n "${GITHUB_REF_NAME}" ]; then
+            TAG="${GITHUB_REF_NAME}"
+            CLEAN_VERSION="${TAG#v}"
+          fi
+
+          echo "Detected version: ${CLEAN_VERSION} (tag: ${TAG})"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "clean_version=${CLEAN_VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Build Static Binaries
+        working-directory: agent
+        env:
+          CGO_ENABLED: '0'
+          VERSION: ${{ steps.vars.outputs.clean_version }}
+        run: |
+          mkdir -p ../dist
+
+          echo "Building linux/amd64..."
+          GOOS=linux GOARCH=amd64 go build \
+            -trimpath \
+            -ldflags="-s -w -X main.Version=${VERSION}" \
+            -o ../dist/edgicode-agent-linux-amd64 \
+            ./cmd/agent
+
+          echo "Building linux/arm64..."
+          GOOS=linux GOARCH=arm64 go build \
+            -trimpath \
+            -ldflags="-s -w -X main.Version=${VERSION}" \
+            -o ../dist/edgicode-agent-linux-arm64 \
+            ./cmd/agent
+
+      - name: Generate Checksums
+        working-directory: dist
+        run: |
+          sha256sum edgicode-agent-linux-amd64 edgicode-agent-linux-arm64 > checksums.txt
+          echo "${{ steps.vars.outputs.tag }}" > VERSION
+          cat checksums.txt
+
+      - name: Publish GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.vars.outputs.tag }}
+        run: |
+          gh release create "${TAG}" \
+            dist/edgicode-agent-linux-amd64 \
+            dist/edgicode-agent-linux-arm64 \
+            dist/checksums.txt \
+            --title "Edge Dhibix Agent Release ${TAG}" \
+            --generate-notes
+
+      - name: Publish to Cloudflare R2 (cdn.edgicode.com)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: edgicode
+          TAG: ${{ steps.vars.outputs.tag }}
+        run: |
+          set -euo pipefail
+          ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          PREFIX="s3://${R2_BUCKET}/dhibix/downloads/agent"
+          FILES="edgicode-agent-linux-amd64 edgicode-agent-linux-arm64 checksums.txt VERSION"
+
+          # Immutable versioned copy
+          for f in $FILES; do
+            aws s3 cp "dist/$f" "${PREFIX}/releases/${TAG}/$f" --endpoint-url "$ENDPOINT" \
+              --cache-control "public, max-age=31536000, immutable"
+          done
+
+          # Moving "latest" alias (skip for prerelease-style tags such as v1.0.0-rc1)
+          if [[ "$TAG" != *-* ]]; then
+            for f in $FILES; do
+              aws s3 cp "dist/$f" "${PREFIX}/releases/latest/$f" --endpoint-url "$ENDPOINT" \
+                --cache-control "public, max-age=300"
+            done
+          fi
+
+          # Installer scripts
+          aws s3 cp scripts/install-agent.sh "${PREFIX}/install.sh" --endpoint-url "$ENDPOINT" \
+            --content-type "text/x-shellscript" --cache-control "public, max-age=300"
+          aws s3 cp scripts/update-agent.sh "${PREFIX}/update.sh" --endpoint-url "$ENDPOINT" \
+            --content-type "text/x-shellscript" --cache-control "public, max-age=300"
