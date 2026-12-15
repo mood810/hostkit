@@ -242,6 +242,7 @@ func (a *API) enrollAgentOneTime(w http.ResponseWriter, r *http.Request) {
 	_, err = a.db.ExecContext(r.Context(), `
 		UPDATE servers
 		SET hostname = COALESCE(NULLIF($1,''), hostname),
+		    host = COALESCE(NULLIF(host,''), NULLIF($1,'')),
 		    os = COALESCE(NULLIF($2,''), os),
 		    arch = COALESCE(NULLIF($3,''), arch),
 		    last_seen = $4

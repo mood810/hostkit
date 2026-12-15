@@ -1,0 +1,35 @@
+:root {
+  --text: #64748b;
+  --text-h: #0f172a;
+  --bg: #ffffff;
+  --border: #e2e8f0;
+  --code-bg: #f1f5f9;
+  --accent: #0891b2;
+  --accent-bg: rgba(8, 145, 178, .12);
+  --social-bg: rgba(248, 250, 252, .85);
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { min-width: 320px; min-height: 100vh; margin: 0; }
+button, input, select { font-family: inherit; }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #94a3b8;
+    --text-h: #f1f5f9;
+    --bg: #080f1e;
+    --border: #263348;
+    --code-bg: #1e293b;
+    --accent: #22d3ee;
+    --accent-bg: rgba(34, 211, 238, .13);
+    --social-bg: rgba(15, 23, 42, .72);
+  }
+}

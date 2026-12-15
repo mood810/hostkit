@@ -122,6 +122,16 @@ func (a *API) thresholds() status.Thresholds {
 }
 
 func main() {
+	loaded, found, err := config.LoadDotEnv()
+	if err != nil {
+		log.Fatalf("load .env: %v", err)
+	}
+	if found {
+		log.Printf("loaded %d variables from .env", loaded)
+	} else {
+		log.Printf(".env not found; loaded 0 variables")
+	}
+
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
 		log.Fatal("DATABASE_URL is required")
@@ -397,10 +407,16 @@ func (a *API) createServer(w http.ResponseWriter, r *http.Request) {
 		Host string `json:"host"`
 		OS   string `json:"os"`
 	}
-	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&in) != nil || strings.TrimSpace(in.Name) == "" || strings.TrimSpace(in.Host) == "" {
-		writeError(w, 400, "name and host are required")
+	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&in) != nil || strings.TrimSpace(in.Name) == "" {
+		writeError(w, 400, "name is required")
 		return
 	}
+	in.Name = strings.TrimSpace(in.Name)
+	in.Kind = strings.TrimSpace(in.Kind)
+	if in.Kind == "" {
+		in.Kind = "vps"
+	}
+	in.Host = strings.TrimSpace(in.Host)
 	id := uuid.New()
 	s, err := a.scanServer(a.db.QueryRowContext(r.Context(), `INSERT INTO servers(id,name,kind,host,os) VALUES($1,$2,$3,$4,$5) RETURNING `+serverCols,
 		id, in.Name, in.Kind, in.Host, in.OS))

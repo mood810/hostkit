@@ -20,6 +20,16 @@ import (
 )
 
 func main() {
+	loaded, found, err := config.LoadDotEnv()
+	if err != nil {
+		log.Fatalf("load .env: %v", err)
+	}
+	if found {
+		log.Printf("loaded %d variables from .env", loaded)
+	} else {
+		log.Printf(".env not found; loaded 0 variables")
+	}
+
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
 		log.Fatal("DATABASE_URL is required")

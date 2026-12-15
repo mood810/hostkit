@@ -16,6 +16,8 @@ go run ./cmd/api
 
 The API listens on `:8080` by default. Configure PostgreSQL with `DATABASE_URL`. Use unique random values for `APP_SECRET` and `AGENT_TOKEN_PEPPER`; never reuse development placeholders in production.
 
+The API and worker load `.env` from their current working directory at startup. Existing process environment variables take precedence, and startup logs the number of variables loaded.
+
 ## Authentication
 
 HostKit uses standalone email and password authentication backed by PostgreSQL (`users` and `user_sessions` tables):
